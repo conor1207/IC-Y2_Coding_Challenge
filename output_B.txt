@@ -1,0 +1,123 @@
+[clean] r_solvent_pm: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] r_solute_pm: 0 missing markers, 10 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] chi_solute: 10 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] G_solvent_GPa: 11 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] valence_solute: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] density_solvent: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+[clean] solid_solution labels harmonised (Y/yes/1/single phase -> 1; N/no/0/two-phase -> 0); 9 unlabeled rows dropped
+[clean] 13 duplicate rows removed
+[clean] 4 rows with missing or impossible/implausible solute_at_pct (negative or >50) dropped: [-28.96, -21.98, -2.48, 140.0]
+[clean] NOT used as inputs: sample_id, furnace_id, supplier, anneal_T_C, date_tested (irrelevant to whether atoms dissolve); r_solute_A (duplicate of radius in Angstrom); qc_strength_check_MPa (LEAKAGE: a second measurement of the target itself, does not exist for an unmade candidate); Tm/density only used where physically meaningful
+
+=== EXPLORATION ===
+class balance (1=solid solution): {0: 379, 1: 168}
+ss                0       1
+dr            0.022   0.009
+abs_dr        0.098   0.054
+same_struct   0.623   0.964
+d_chi         0.371   0.197
+d_val         1.628   1.435
+c            15.737  10.845
+dxc           1.542   0.466
+G            56.675  54.190
+
+correlation of features with label:
+ dr            -0.060
+abs_dr        -0.344
+same_struct    0.354
+d_chi         -0.334
+d_val         -0.074
+c             -0.260
+dxc           -0.422
+G             -0.037
+dtype: float64
+
+=== PART 1: solid-solution classifier (stratified 5-fold, 10 repeats) ===
+model                                          acc    bal.acc  F1     AUC  (mean over repeats)
+Logistic (HR features)                         0.864  0.876    0.804  0.918  (+/- 0.002 AUC)
+Logistic (abs_dr only)                         0.684  0.668    0.549  0.730  (+/- 0.002 AUC)
+Tree depth 3 (HR features)                     0.906  0.902    0.854  0.902  (+/- 0.007 AUC)
+Random forest (HR features)                    0.924  0.913    0.878  0.940  (+/- 0.002 AUC)
+Random forest (raw columns + furnace/anneal)   0.849  0.835    0.764  0.898  (+/- 0.007 AUC)
+Tm_solvent single split (decoy)                0.654  0.548    0.323  0.537  (+/- 0.007 AUC)
+majority-class baseline accuracy: 0.693
+tree depth analysis (HR features, balanced accuracy):
+  depth=1: bal.acc=0.768
+  depth=2: bal.acc=0.847
+  depth=3: bal.acc=0.901
+  depth=4: bal.acc=0.904
+  depth=6: bal.acc=0.896
+  depth=None: bal.acc=0.883
+
+learned rules (depth 3):
+|--- dxc <= 0.98
+|   |--- same_struct <= 0.50
+|   |   |--- c <= 4.67
+|   |   |   |--- class: 0
+|   |   |--- c >  4.67
+|   |   |   |--- class: 0
+|   |--- same_struct >  0.50
+|   |   |--- d_chi <= 0.44
+|   |   |   |--- class: 1
+|   |   |--- d_chi >  0.44
+|   |   |   |--- class: 0
+|--- dxc >  0.98
+|   |--- abs_dr <= 0.07
+|   |   |--- c <= 19.00
+|   |   |   |--- class: 1
+|   |   |--- c >  19.00
+|   |   |   |--- class: 0
+|   |--- abs_dr >  0.07
+|   |   |--- dxc <= 5.12
+|   |   |   |--- class: 0
+|   |   |--- dxc >  5.12
+|   |   |   |--- class: 0
+
+logistic coefficients on standardised features: {'abs_dr': -0.59, 'same_struct': 1.48, 'd_chi': -0.99, 'c': -0.44, 'dxc': -1.09}
+confusion matrix (CV, logistic HR, rows=true):
+ [[323  56]
+ [ 16 152]]
+
+=== PART 2: strength increase (single-phase rows only) ===
+168 single-phase rows with a measured strength.
+NOTE: 79 rows labelled NOT single-phase also carry a strength value; they are excluded (the question only applies to solid solutions).
+strength describe: {'count': 168.0, 'mean': 19.8, 'std': 48.5, 'min': -5.4, '25%': 2.6, '50%': 11.4, '75%': 21.8, 'max': 576.8} | rows <=0: 27
+corr (log-log, rows above noise floor) of strength with G, |dr|, c: {'G': 0.342, 'abs_dr': 0.659, 'c': 0.086}
+model                                    R2            RMSE [MPa]   MAE [MPa]
+Linear on raw G, |dr|, c                 0.312+/-0.029    40.1        17.9
+Log-linear (power law, OLS in logs)      0.483+/-0.038    34.8         8.7
+Power law (nonlinear LSQ)                0.944+/-0.024    11.1         4.6
+Random forest (G,|dr|,c)                 0.275+/-0.027    41.2        10.6
+Gradient boosting (G,|dr|,c)             0.375+/-0.136    38.0         8.9
+Random forest (all features)             0.247+/-0.047    42.0        10.3
+
+Power-law fit:  sigma = 5.07 * G^1.06 * |dr|^1.41 * c^0.51   (physics expects c exponent < 1)
+best by CV R2: Power law (nonlinear LSQ)
+CV residual sd = 10.7 MPa; relative RMSE on strength>20: 0.20
+
+=== PART 3: candidates ===
+candidate_id base solute  at_pct  P_solid_sol_logistic  P_solid_sol_forest  strength_MPa  strength_90ci_lo  strength_90ci_hi  density  P_ss  specific_strength  expected_specific  in_range
+    CAND-022   Ti     Zn    9.83                 0.765               0.983          29.0              27.0              30.0     4.51 0.874                6.4                5.6      True
+    CAND-025   Ti     Zn    7.95                 0.807               0.983          26.0              24.0              27.0     4.51 0.895                5.7                5.1      True
+    CAND-033   Ti     Zn    3.80                 0.879               0.970          18.0              16.0              19.0     4.51 0.924                3.9                3.6      True
+    CAND-020   Al     Ni    5.44                 0.577               0.147          22.0              20.0              24.0     2.70 0.362                8.0                2.9      True
+    CAND-005   Al     Ni    6.76                 0.520               0.057          24.0              23.0              26.0     2.70 0.289                9.0                2.6      True
+    CAND-009   Ti     Zr   16.90                 0.457               0.093          38.0              36.0              39.0     4.51 0.275                8.4                2.3      True
+    CAND-042   Al     Ni   13.20                 0.261               0.103          34.0              32.0              37.0     2.70 0.182               12.6                2.3      True
+    CAND-024   Ti     Zr   16.85                 0.459               0.093          38.0              36.0              39.0     4.51 0.276                8.4                2.3      True
+    CAND-029   Ti     Mg    1.70                 0.853               0.917          12.0              11.0              13.0     4.51 0.885                2.6                2.3      True
+    CAND-028   Ti     Mg   14.38                 0.520               0.013          35.0              33.0              36.0     4.51 0.266                7.7                2.0      True
+    CAND-031   Al     Ni   11.51                 0.322               0.010          32.0              30.0              34.0     2.70 0.166               11.8                2.0      True
+    CAND-014   Ti     Zn   22.38                 0.381               0.000          44.0              41.0              46.0     4.51 0.190                9.7                1.8      True
+    CAND-006   Al     Cu   14.19                 0.372               0.000          25.0              23.0              27.0     2.70 0.186                9.4                1.7      True
+    CAND-001   Ti     Co   19.62                 0.058               0.110          86.0              83.0              96.0     4.51 0.084               19.1                1.6      True
+    CAND-002   Al     Ni   15.09                 0.203               0.000          36.0              34.0              40.0     2.70 0.102               13.5                1.4      True
+
+TOP 3 for a light frame (P(solid solution)>0.5, ranked by P x strength/density):
+candidate_id base solute  at_pct  P_ss  strength_MPa  strength_90ci_lo  strength_90ci_hi  density  specific_strength
+    CAND-022   Ti     Zn    9.83 0.874          29.0              27.0              30.0     4.51                6.4
+    CAND-025   Ti     Zn    7.95 0.895          26.0              24.0              27.0     4.51                5.7
+    CAND-033   Ti     Zn    3.80 0.924          18.0              16.0              19.0     4.51                3.9
+NOTE: the 90% interval is a bootstrap of the fitted curve only (model uncertainty); a single new alloy also scatters around it by roughly the CV residual sd (11 MPa).
+
+8 of 45 candidates predicted to be single-phase.

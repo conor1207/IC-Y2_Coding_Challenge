@@ -1,0 +1,61 @@
+blend_id,circuit,T_tread,Tg_pred_C,Tg_pm95,delta_pred,P_usable,confidence,recommend
+VR-0378,Abu Dhabi,108.6,-42.8,2.0,151.4,1.0,high,True
+VR-0389,Abu Dhabi,110.95000000000005,-46.7,2.0,157.6,1.0,high,True
+VR-0398,Abu Dhabi,104.7,-50.8,2.0,155.5,1.0,high,True
+VR-0400,Abu Dhabi,101.2,-61.1,2.0,162.3,1.0,high,True
+VR-0396,Abu Dhabi,104.2,-44.1,2.0,148.3,0.998,high,True
+VR-0401,Abu Dhabi,99.7,-72.4,2.0,172.1,0.85,high,True
+VR-0392,Abu Dhabi,112.7,-63.7,2.0,176.4,0.267,medium,False
+VR-0365,Abu Dhabi,110.8,-70.9,2.0,181.7,0.009,high,False
+VR-0391,Abu Dhabi,119.0,-63.8,2.0,182.8,0.004,high,False
+VR-0375,Bahrain,104.9,-55.5,2.0,160.4,1.0,high,True
+VR-0403,Bahrain,109.5,-52.3,2.0,161.8,1.0,high,True
+VR-0409,Bahrain,117.4,-56.8,2.0,174.2,0.59,low,False
+VR-0395,Bahrain,102.3,-75.7,2.0,178.0,0.105,high,False
+VR-0364,Bahrain,112.7,-69.9,2.0,182.6,0.005,high,False
+VR-0368,Bahrain,111.4,-78.3,2.0,189.7,0.0,high,False
+VR-0393,Interlagos,107.7,-53.3,2.0,161.0,1.0,high,True
+VR-0402,Interlagos,97.0,-57.2,2.0,154.2,1.0,high,True
+VR-0376,Interlagos,111.3,-56.2,2.0,167.5,0.993,high,True
+VR-0386,Interlagos,103.5,-73.2,2.0,176.7,0.225,medium,False
+VR-0383,Interlagos,89.7,-45.7,2.0,135.4,0.077,high,False
+VR-0363,Melbourne,83.9,-68.7,2.0,152.6,1.0,high,True
+VR-0374,Melbourne,94.3,-67.4,2.0,161.7,1.0,high,True
+VR-0387,Melbourne,83.4,-48.6,2.0,132.0,0.007,high,False
+VR-0418,Melbourne,80.65000000000003,-49.9,2.0,130.5,0.003,high,False
+VR-0405,Melbourne,86.5,-37.3,2.0,123.8,0.0,high,False
+VR-0361,Montreal,96.7,-64.1,2.0,160.8,1.0,high,True
+VR-0394,Montreal,87.8,-73.7,2.0,161.5,1.0,high,True
+VR-0366,Montreal,97.0,-51.7,2.0,148.7,0.998,high,True
+VR-0408,Montreal,94.1,-38.1,2.0,132.2,0.008,high,False
+VR-0372,Montreal,79.7,-45.2,2.0,124.9,0.0,high,False
+VR-0370,Monza,114.1,-39.8,2.0,153.9,1.0,high,True
+VR-0410,Monza,107.5,-66.7,2.0,174.2,0.591,low,False
+VR-0388,Monza,107.9,-66.7,2.0,174.6,0.524,low,False
+VR-0411,Monza,93.4,-43.0,2.0,136.4,0.129,high,False
+VR-0385,Silverstone,84.2,-73.6,2.0,157.8,1.0,high,True
+VR-0416,Silverstone,95.0,-60.5,2.0,155.5,1.0,high,True
+VR-0382,Silverstone,96.2,-51.1,2.0,147.3,0.995,high,True
+VR-0367,Silverstone,77.8,-64.1,2.0,141.9,0.847,high,True
+VR-0415,Silverstone,81.3,-47.6,2.0,128.9,0.001,high,False
+VR-0381,Silverstone,85.8,-29.5,2.0,115.3,0.0,high,False
+VR-0407,Silverstone,77.6,-32.0,2.0,109.6,0.0,high,False
+VR-0369,Singapore,106.25,-53.7,2.0,160.0,1.0,high,True
+VR-0379,Singapore,108.3,-51.7,2.0,160.0,1.0,high,True
+VR-0390,Singapore,119.3,-44.1,2.0,163.4,1.0,high,True
+VR-0420,Singapore,123.8,-49.4,2.0,173.2,0.724,medium,True
+VR-0417,Singapore,118.6,-58.4,2.0,177.0,0.196,high,False
+VR-0362,Singapore,110.1,-69.8,2.0,179.9,0.032,high,False
+VR-0384,Singapore,108.0,-72.7,2.0,180.7,0.019,high,False
+VR-0404,Singapore,122.5,-73.1,2.0,195.6,0.0,high,False
+VR-0419,Singapore,115.8,-72.6,2.0,188.4,0.0,high,False
+VR-0397,Spa,84.0,-71.2,2.0,155.2,1.0,high,True
+VR-0380,Spa,80.8,-60.2,2.0,141.0,0.75,medium,True
+VR-0414,Spa,73.1,-63.8,2.0,136.9,0.182,high,False
+VR-0371,Spa,78.9,-42.8,2.0,121.7,0.0,high,False
+VR-0373,Suzuka,93.8,-61.4,2.0,155.2,1.0,high,True
+VR-0412,Suzuka,98.5,-64.8,2.0,163.3,1.0,high,True
+VR-0413,Suzuka,86.1,-69.7,2.0,155.8,1.0,high,True
+VR-0399,Suzuka,97.7,-70.1,2.0,167.8,0.991,high,True
+VR-0377,Suzuka,97.9,-47.1,2.0,145.0,0.977,high,True
+VR-0406,Suzuka,95.2,-42.5,2.0,137.7,0.27,medium,False

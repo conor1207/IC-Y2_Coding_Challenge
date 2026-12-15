@@ -1,0 +1,10 @@
+r_solvent_pm: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+r_solute_pm: 0 missing markers, 10 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+chi_solute: 10 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+G_solvent_GPa: 11 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+valence_solute: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+density_solvent: 0 missing markers, 0 values disagree with `elements` sheet (e.g. radius given in Angstrom instead of pm) -> all element properties are taken from `elements`
+solid_solution labels harmonised (Y/yes/1/single phase -> 1; N/no/0/two-phase -> 0); 9 unlabeled rows dropped
+13 duplicate rows removed
+4 rows with missing or impossible/implausible solute_at_pct (negative or >50) dropped: [-28.96, -21.98, -2.48, 140.0]
+NOT used as inputs: sample_id, furnace_id, supplier, anneal_T_C, date_tested (irrelevant to whether atoms dissolve); r_solute_A (duplicate of radius in Angstrom); qc_strength_check_MPa (LEAKAGE: a second measurement of the target itself, does not exist for an unmade candidate); Tm/density only used where physically meaningful

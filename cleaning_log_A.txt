@@ -1,0 +1,9 @@
+2 rows with negative fraction (-0.05 placeholder) -> recomputed by closure; 3 rows with a fraction ~10x too large -> divided by 10; fractions renormalised to sum 1
+0 rows with negative fraction (-0.05 placeholder) -> recomputed by closure; 0 rows with a fraction ~10x too large -> divided by 10; fractions renormalised to sum 1
+28 Tg values >150 are Kelvin (Tg-dsc_onset offset only makes sense in degC) -> converted to degC
+10 duplicate blend_id rows merged (replicate Tg averaged) -> 420 blends
+dropped: operator, date_mixed (irrelevant), mixer_temp_F (redundant copy of mixer_temp_C), dsc_onset_C (LEAKAGE: ~Tg-8 degC, only exists once the recipe has been measured), lap_delta_s (leakage: result of the track test)
+filler_phr gaps (text '-', 999) filled with median 59.2; cure_time_min/mixer_temp_C not used as inputs (see exploration)
+track_tests: 15 tread temperatures >200 are Kelvin -> degC
+candidates: 3 tread temperatures >200 are Kelvin -> degC
+track_tests: labels harmonised (yes/Y/1/usable ...), circuit names normalised; 13 rows dropped (missing label or duplicate)

@@ -1,0 +1,175 @@
+[clean] 2 rows with negative fraction (-0.05 placeholder) -> recomputed by closure; 3 rows with a fraction ~10x too large -> divided by 10; fractions renormalised to sum 1
+[clean] 0 rows with negative fraction (-0.05 placeholder) -> recomputed by closure; 0 rows with a fraction ~10x too large -> divided by 10; fractions renormalised to sum 1
+[clean] 28 Tg values >150 are Kelvin (Tg-dsc_onset offset only makes sense in degC) -> converted to degC
+[clean] 10 duplicate blend_id rows merged (replicate Tg averaged) -> 420 blends
+[clean] dropped: operator, date_mixed (irrelevant), mixer_temp_F (redundant copy of mixer_temp_C), dsc_onset_C (LEAKAGE: ~Tg-8 degC, only exists once the recipe has been measured), lap_delta_s (leakage: result of the track test)
+[clean] filler_phr gaps (text '-', 999) filled with median 59.2; cure_time_min/mixer_temp_C not used as inputs (see exploration)
+[clean] track_tests: 15 tread temperatures >200 are Kelvin -> degC
+[clean] candidates: 3 tread temperatures >200 are Kelvin -> degC
+[clean] track_tests: labels harmonised (yes/Y/1/usable ...), circuit names normalised; 13 rows dropped (missing label or duplicate)
+
+=== EXPLORATION ===
+               count     mean     std  ...      50%      75%      max
+w_SBR23        360.0    0.237   0.137  ...    0.212    0.329    0.753
+w_SBR40        360.0    0.177   0.120  ...    0.150    0.242    0.596
+w_BR           360.0    0.260   0.140  ...    0.246    0.354    0.679
+w_NR           360.0    0.126   0.109  ...    0.098    0.172    0.629
+w_resin        360.0    0.092   0.084  ...    0.069    0.132    0.361
+w_oil          360.0    0.108   0.077  ...    0.100    0.165    0.339
+filler_phr     360.0   59.708  16.616  ...   59.200   73.250   89.800
+cure_time_min  350.0   16.790   5.009  ...   16.800   21.200   24.900
+mixer_temp_C   360.0  140.371   8.379  ...  140.450  145.725  161.900
+Tg             360.0  -60.089  10.881  ...  -60.800  -53.500  -28.300
+
+[10 rows x 8 columns]
+
+correlation with Tg:
+ w_SBR23          0.114
+w_SBR40          0.446
+w_BR            -0.762
+w_NR            -0.072
+w_resin          0.637
+w_oil           -0.099
+filler_phr       0.003
+cure_time_min    0.014
+mixer_temp_C    -0.064
+dtype: float64
+
+class counts: {1.0: 389, 0.0: 151} | tests per blend: {'min': 1.0, 'mean': 1.5, 'max': 2.0}
+
+=== PART 1: Tg regression (10x repeated 5-fold CV, one row per blend) ===
+Linear (weights+filler)    R2 = 0.986 +/- 0.000   RMSE = 1.28 +/- 0.01 K   MAE = 1.00 K
+Ridge                      R2 = 0.986 +/- 0.000   RMSE = 1.28 +/- 0.01 K   MAE = 1.00 K
+Fox 1/Tg (physics)         R2 = 0.991 +/- 0.000   RMSE = 1.04 +/- 0.01 K   MAE = 0.83 K
+RandomForest               R2 = 0.923 +/- 0.002   RMSE = 3.01 +/- 0.05 K   MAE = 2.27 K
+GradBoost                  R2 = 0.959 +/- 0.003   RMSE = 2.19 +/- 0.07 K   MAE = 1.66 K
+best by CV R2: Fox 1/Tg (physics)
+
+RandomForest min_samples_leaf analysis (5-fold CV R2):
+  leaf= 1  R2=0.924
+  leaf= 2  R2=0.922
+  leaf= 5  R2=0.905
+  leaf=10  R2=0.870
+  leaf=20  R2=0.799
+Ridge alpha analysis:
+  alpha=0.01   R2=0.986
+  alpha=0.1    R2=0.986
+  alpha=1      R2=0.986
+  alpha=10     R2=0.985
+  alpha=100    R2=0.935
+
+Fox-model implied pure-component Tg [C] (what the model learned):
+  w_SBR23    -52.0
+  w_SBR40    -29.0
+  w_BR       -98.6
+  w_NR       -68.5
+  w_resin     49.7
+  w_oil      -78.5
+  filler coefficient on 1/Tg: -6.00e-05 per phr/100 -> effect on Tg ~ +0.27 K per 10 phr (local)
+Plain linear-mixing coefficients (fraction coefs = implied pure-component Tg in C; filler in K per phr): {'w_SBR23': -52.8, 'w_SBR40': -32.5, 'w_BR': -106.4, 'w_NR': -69.0, 'w_resin': 14.6, 'w_oil': -80.9, 'filler_phr': 0.03}
+CV residual sd of best model: 1.04 K  (used as the Tg uncertainty for candidates)
+
+=== PART 2: race_usable (GroupKFold by blend, no recipe in both train and test) ===
+Logistic on delta=T_tread-Tg         acc=0.720 F1=0.837 AUC=0.458
+Logistic on delta + delta^2          acc=0.952 F1=0.967 AUC=0.988
+Window lo<delta<hi (physics)         acc=0.950 F1=0.966 AUC=0.987
+Tree depth<=3 on delta               acc=0.944 F1=0.962 AUC=0.936
+Random forest, everything            acc=0.898 F1=0.933 AUC=0.949
+Random forest, recipe+T_tread only   acc=0.852 F1=0.904 AUC=0.919
+tree depth analysis (grouped CV accuracy):
+  depth=1  acc=0.852
+  depth=2  acc=0.944
+  depth=3  acc=0.944
+  depth=5  acc=0.941
+  depth=8  acc=0.941
+learned rule (depth-2 tree thresholds on T_tread - Tg, K): [139.3 175.1 176.2]
+  usable fraction by delta bin:
+             mean  size
+delta                 
+(110, 120]  0.00     8
+(120, 130]  0.00    26
+(130, 140]  0.24    38
+(140, 150]  0.95    85
+(150, 160]  1.00   138
+(160, 170]  1.00   120
+(170, 180]  0.52    77
+(180, 190]  0.03    33
+(190, 200]  0.00    15
+FINAL RULE: a compound is race-usable when  139 K < T_tread - Tg < 175 K  (edge softness 1.4 K, max P 1.00)
+
+=== PART 3: candidates ===
+blend_id     circuit  T_tread  Tg_pred_C  Tg_pm95  delta_pred  P_usable confidence  recommend
+ VR-0378   Abu Dhabi   108.60      -42.8      2.0       151.4     1.000       high       True
+ VR-0389   Abu Dhabi   110.95      -46.7      2.0       157.6     1.000       high       True
+ VR-0398   Abu Dhabi   104.70      -50.8      2.0       155.5     1.000       high       True
+ VR-0400   Abu Dhabi   101.20      -61.1      2.0       162.3     1.000       high       True
+ VR-0396   Abu Dhabi   104.20      -44.1      2.0       148.3     0.998       high       True
+ VR-0401   Abu Dhabi    99.70      -72.4      2.0       172.1     0.850       high       True
+ VR-0392   Abu Dhabi   112.70      -63.7      2.0       176.4     0.267     medium      False
+ VR-0365   Abu Dhabi   110.80      -70.9      2.0       181.7     0.009       high      False
+ VR-0391   Abu Dhabi   119.00      -63.8      2.0       182.8     0.004       high      False
+ VR-0375     Bahrain   104.90      -55.5      2.0       160.4     1.000       high       True
+ VR-0403     Bahrain   109.50      -52.3      2.0       161.8     1.000       high       True
+ VR-0409     Bahrain   117.40      -56.8      2.0       174.2     0.590        low      False
+ VR-0395     Bahrain   102.30      -75.7      2.0       178.0     0.105       high      False
+ VR-0364     Bahrain   112.70      -69.9      2.0       182.6     0.005       high      False
+ VR-0368     Bahrain   111.40      -78.3      2.0       189.7     0.000       high      False
+ VR-0393  Interlagos   107.70      -53.3      2.0       161.0     1.000       high       True
+ VR-0402  Interlagos    97.00      -57.2      2.0       154.2     1.000       high       True
+ VR-0376  Interlagos   111.30      -56.2      2.0       167.5     0.993       high       True
+ VR-0386  Interlagos   103.50      -73.2      2.0       176.7     0.225     medium      False
+ VR-0383  Interlagos    89.70      -45.7      2.0       135.4     0.077       high      False
+ VR-0363   Melbourne    83.90      -68.7      2.0       152.6     1.000       high       True
+ VR-0374   Melbourne    94.30      -67.4      2.0       161.7     1.000       high       True
+ VR-0387   Melbourne    83.40      -48.6      2.0       132.0     0.007       high      False
+ VR-0418   Melbourne    80.65      -49.9      2.0       130.5     0.003       high      False
+ VR-0405   Melbourne    86.50      -37.3      2.0       123.8     0.000       high      False
+ VR-0361    Montreal    96.70      -64.1      2.0       160.8     1.000       high       True
+ VR-0394    Montreal    87.80      -73.7      2.0       161.5     1.000       high       True
+ VR-0366    Montreal    97.00      -51.7      2.0       148.7     0.998       high       True
+ VR-0408    Montreal    94.10      -38.1      2.0       132.2     0.008       high      False
+ VR-0372    Montreal    79.70      -45.2      2.0       124.9     0.000       high      False
+ VR-0370       Monza   114.10      -39.8      2.0       153.9     1.000       high       True
+ VR-0410       Monza   107.50      -66.7      2.0       174.2     0.591        low      False
+ VR-0388       Monza   107.90      -66.7      2.0       174.6     0.524        low      False
+ VR-0411       Monza    93.40      -43.0      2.0       136.4     0.129       high      False
+ VR-0385 Silverstone    84.20      -73.6      2.0       157.8     1.000       high       True
+ VR-0416 Silverstone    95.00      -60.5      2.0       155.5     1.000       high       True
+ VR-0382 Silverstone    96.20      -51.1      2.0       147.3     0.995       high       True
+ VR-0367 Silverstone    77.80      -64.1      2.0       141.9     0.847       high       True
+ VR-0415 Silverstone    81.30      -47.6      2.0       128.9     0.001       high      False
+ VR-0381 Silverstone    85.80      -29.5      2.0       115.3     0.000       high      False
+ VR-0407 Silverstone    77.60      -32.0      2.0       109.6     0.000       high      False
+ VR-0369   Singapore   106.25      -53.7      2.0       160.0     1.000       high       True
+ VR-0379   Singapore   108.30      -51.7      2.0       160.0     1.000       high       True
+ VR-0390   Singapore   119.30      -44.1      2.0       163.4     1.000       high       True
+ VR-0420   Singapore   123.80      -49.4      2.0       173.2     0.724     medium       True
+ VR-0417   Singapore   118.60      -58.4      2.0       177.0     0.196       high      False
+ VR-0362   Singapore   110.10      -69.8      2.0       179.9     0.032       high      False
+ VR-0384   Singapore   108.00      -72.7      2.0       180.7     0.019       high      False
+ VR-0404   Singapore   122.50      -73.1      2.0       195.6     0.000       high      False
+ VR-0419   Singapore   115.80      -72.6      2.0       188.4     0.000       high      False
+ VR-0397         Spa    84.00      -71.2      2.0       155.2     1.000       high       True
+ VR-0380         Spa    80.80      -60.2      2.0       141.0     0.750     medium       True
+ VR-0414         Spa    73.10      -63.8      2.0       136.9     0.182       high      False
+ VR-0371         Spa    78.90      -42.8      2.0       121.7     0.000       high      False
+ VR-0373      Suzuka    93.80      -61.4      2.0       155.2     1.000       high       True
+ VR-0412      Suzuka    98.50      -64.8      2.0       163.3     1.000       high       True
+ VR-0413      Suzuka    86.10      -69.7      2.0       155.8     1.000       high       True
+ VR-0399      Suzuka    97.70      -70.1      2.0       167.8     0.991       high       True
+ VR-0377      Suzuka    97.90      -47.1      2.0       145.0     0.977       high       True
+ VR-0406      Suzuka    95.20      -42.5      2.0       137.7     0.270     medium      False
+
+Recommended per circuit (P_usable >= 0.7):
+  Abu Dhabi: VR-0378, VR-0389, VR-0398, VR-0400, VR-0396, VR-0401
+  Bahrain: VR-0375, VR-0403
+  Interlagos: VR-0393, VR-0402, VR-0376
+  Melbourne: VR-0363, VR-0374
+  Montreal: VR-0361, VR-0394, VR-0366
+  Monza: VR-0370
+  Silverstone: VR-0385, VR-0416, VR-0382, VR-0367
+  Singapore: VR-0369, VR-0379, VR-0390, VR-0420
+  Spa: VR-0397, VR-0380
+  Suzuka: VR-0373, VR-0412, VR-0413, VR-0399, VR-0377
+
+Extrapolation check: candidate inputs outside training range: {'w_SBR23': 0, 'w_SBR40': 1, 'w_BR': 0, 'w_NR': 0, 'w_resin': 0, 'w_oil': 0, 'filler_phr': 0}

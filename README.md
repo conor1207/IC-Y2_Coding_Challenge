@@ -7,6 +7,10 @@ Python solutions for the 2026/27 Year 2 computing challenges.
 | A | Tyre compounds for Velocita Racing: predict glass-transition temperature (Tg), predict whether a compound is race-usable, rank 60 candidates | `challenge_A.py` |
 | B | A lighter frame for a track-cycling team: predict solid-solution formation, predict strength increase, rank 45 candidate alloys | `challenge_B.py` |
 
+## Notebooks
+
+Executed notebooks with the full written reports are in `notebooks/` (`Challenge_A.ipynb`, `Challenge_B.ipynb`). Put the Excel file next to a notebook and run it top to bottom.
+
 ## Running
 
 ```bash

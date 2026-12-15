@@ -192,7 +192,7 @@ print("\n=== PART 2: race_usable (GroupKFold by blend, no recipe in both train a
 groups = tests["blend_id"].values; yc = tests["usable"].values.astype(int)
 cv = GroupKFold(5)
 class WindowClassifier(BaseEstimator, ClassifierMixin):
-    """Physics model with 3 parameters: usable iff  lo < T_tread - Tg < hi
+    """Physics model with 4 parameters (two edges, edge width, plateau height): usable iff  lo < T_tread - Tg < hi
     (too close to Tg = too stiff/cold, too far above = too soft, graining/blistering).
     Soft edges: P = max_p * sigmoid((d-lo)/s) * sigmoid((hi-d)/s), fitted by log-loss."""
     def _p(self, th, d):
@@ -236,7 +236,7 @@ print("  usable fraction by delta bin:\n", tests.groupby(pd.cut(tests.delta, np.
 plt.figure(figsize=(6, 4)); plt.scatter(tests.delta, yc + np.random.default_rng(0).normal(0, .03, len(yc)), s=6)
 plt.xlabel("T_tread - Tg [K]"); plt.ylabel("usable"); plt.tight_layout(); plt.savefig("figs_A/delta_vs_usable.png", dpi=120); plt.close()
 
-# final classifier: the 3-parameter window model (simple, physical, as good as any other model)
+# final classifier: the 4-parameter window model (simple, physical, as good as any other model)
 final_clf = WindowClassifier().fit(tests[["delta"]].values, yc)
 lo_, hi_ = final_clf.th_[:2]
 print(f"FINAL RULE: a compound is race-usable when  {lo_:.0f} K < T_tread - Tg < {hi_:.0f} K  (edge softness {np.exp(final_clf.th_[2]):.1f} K, max P {1/(1+np.exp(-final_clf.th_[3])):.2f})")

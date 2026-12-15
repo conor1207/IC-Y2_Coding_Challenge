@@ -22,7 +22,7 @@ The spreadsheets are course data and are not stored in this repo (see `.gitignor
 - **Cleaning:** Kelvin values converted to degC (28 Tg values, 18 tread temperatures), duplicate blends merged, decimal commas and text missing markers handled, yes/no labels and circuit names normalised, a -0.05 placeholder and three fractions 10x too large repaired.
 - **Leakage:** `dsc_onset_C` (about Tg minus 8 degC) and `lap_delta_s` are not used as inputs.
 - **Part 1, Tg:** a Fox-type model (1/Tg linear in mass fractions) reaches CV R2 0.991, RMSE about 1 K, beating linear (0.986), gradient boosting (0.959) and random forest (0.923).
-- **Part 2, race-usable:** usable only inside a window, about 139 K < T_tread - Tg < 175 K. A 3-parameter window model gets about 95% accuracy under GroupKFold by blend, so no recipe is in both train and test.
+- **Part 2, race-usable:** usable only inside a window, about 139 K < T_tread - Tg < 175 K. A 4-parameter window model gets about 95% accuracy under GroupKFold by blend, so no recipe is in both train and test.
 - **Part 3:** Tg prediction error is propagated into P(usable); candidates with P >= 0.7 are recommended per circuit.
 
 ## Challenge B: approach and results
